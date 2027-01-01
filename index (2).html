@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Планер · 2027</title>
+<style>
+:root{
+  --bg:#15111d; --bg2:#1b1626; --sidebar:#120e19; --card:#221c30; --card2:#2a2339;
+  --line:#39304d; --text:#f2ecfa; --muted:#a89fc0; --accent:#a98ef5; --accent2:#8a6cf0;
+  --pink:#f2a0c4; --green:#8fd6a8; --blue:#8fb8f0; --orange:#f0b070; --good:#7ed6a2;
+}
+body.light{
+  --bg:#f4efe8; --bg2:#efe9e0; --sidebar:#241d31; --card:#ffffff; --card2:#f6f2ec;
+  --line:#e2d9cc; --text:#2b2438; --muted:#7a7188; --accent:#7a5ae0; --accent2:#6a48d8;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PT Sans", Arial, sans-serif;
+  background:var(--bg); color:var(--text); font-size:16px; line-height:1.45;
+  transition:background .3s, color .3s;
+}
+.app{display:grid; grid-template-columns:250px 1fr; min-height:100vh}
+aside{background:var(--sidebar); color:#f2ecfa; padding:22px 16px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh}
+.brand{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+.logo{width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#a98ef5,#6a48d8); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:#fff}
+.brand small{display:block; color:#a89fc0; font-size:12px; letter-spacing:.06em}
+.brand b{font-size:15px}
+.side-label{color:#a89fc0; font-size:11px; text-transform:uppercase; letter-spacing:.14em; margin:14px 0 6px; padding-left:10px}
+nav{display:flex; flex-direction:column; gap:4px}
+nav button{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  background:none; border:0; color:#d8d0ea; padding:9px 10px; border-radius:10px;
+  font:inherit; font-size:15px; cursor:pointer; transition:background .15s,color .15s;
+}
+nav button svg{width:18px; height:18px; flex:none; stroke:#b3a7d6; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+nav button:hover{background:rgba(255,255,255,.07); color:#fff}
+nav button.active{background:rgba(169,142,245,.18); color:#fff}
+nav button.active svg{stroke:#c9b6ff}
+nav button:focus-visible{outline:2px solid #c9b6ff; outline-offset:2px}
+.side-bottom{margin-top:auto; display:flex; flex-direction:column; gap:12px; font-size:13px; color:#a89fc0}
+#themeBtn{display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color:#e6defa; padding:9px 12px; border-radius:10px; font:inherit; font-size:14px; cursor:pointer}
+#themeBtn svg{width:16px; height:16px; stroke:#e6defa; fill:none; stroke-width:1.8}
+#themeBtn:focus-visible{outline:2px solid #c9b6ff; outline-offset:2px}
+main{padding:22px 28px 60px; overflow-x:hidden}
+.topbar{display:flex; align-items:center; gap:10px; margin-bottom:18px; flex-wrap:wrap}
+.chip{background:var(--card); border:1px solid var(--line); color:var(--text); border-radius:999px; padding:7px 14px; font-size:14px}
+.topbar .spacer{flex:1}
+.btn{background:var(--accent2); color:#fff; border:0; border-radius:999px; padding:9px 18px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; transition:transform .12s, filter .15s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.view{display:none}
+.view.active{display:block}
+h2.sec{font-size:20px; margin:26px 0 14px}
+.reveal{opacity:1; transform:none}
+.js .reveal{opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease}
+.js .reveal.on{opacity:1; transform:none}
+@media (prefers-reduced-motion: reduce){ .js .reveal{opacity:1; transform:none; transition:none} *{transition:none!important; animation:none!important} }
+
+/* ГЕРОЙ */
+.hero{
+  border-radius:20px; padding:26px 28px 20px; color:#fff; position:relative; overflow:hidden;
+  background:linear-gradient(115deg,#241b3a 0%,#3d2350 38%,#7e3f63 68%,#c96f5e 88%,#eda45f 100%);
+}
+.hero .date{font-size:13px; letter-spacing:.08em; color:#f3e3d0; text-transform:capitalize}
+.hero .greet{font-family:Georgia,"PT Serif",serif; font-size:40px; line-height:1.1; margin:6px 0 4px}
+.hero .bloom-line{font-size:14px; color:#f3e9da; margin-bottom:12px}
+.bar{height:7px; border-radius:99px; background:rgba(255,255,255,.25); overflow:hidden; max-width:420px}
+.bar i{display:block; height:100%; background:#fff; border-radius:99px; transition:width .4s}
+.bar-cap{font-size:12px; color:#f3e9da; margin-top:5px}
+.flowers{display:flex; gap:9px; margin-top:16px; align-items:flex-end; flex-wrap:wrap}
+.flowers svg{width:34px; height:34px}
+.wins{margin-top:10px; font-size:13px; color:#f3e9da}
+.xp{position:absolute; right:22px; bottom:18px; background:rgba(20,14,32,.55); border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:7px 14px; font-size:13px; backdrop-filter:blur(4px)}
+.countdown{margin-top:8px; font-size:13px; color:#f3e9da}
+.word{display:inline-block; margin-top:10px; font-size:12px; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:3px 12px; color:#fdf3e4; letter-spacing:.05em}
+
+/* СЕТКА */
+.grid-main{display:grid; grid-template-columns:1fr 300px; gap:18px; margin-top:18px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px}
+.card h3{font-size:15px; margin-bottom:4px; display:flex; align-items:center; gap:8px}
+.card .sub{font-size:12.5px; color:var(--muted)}
+.habits-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(146px,1fr)); gap:10px; margin-top:14px}
+.habit{
+  background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px;
+  display:flex; flex-direction:column; gap:8px; cursor:pointer; transition:border-color .15s, transform .12s;
+}
+.habit:hover{border-color:var(--accent)}
+.habit:active{transform:scale(.98)}
+.habit .top{display:flex; align-items:center; gap:8px}
+.check{width:22px; height:22px; border-radius:50%; border:2px solid var(--muted); flex:none; display:flex; align-items:center; justify-content:center; transition:background .15s,border-color .15s}
+.habit.done .check{background:var(--good); border-color:var(--good)}
+.check svg{width:12px; height:12px; stroke:#fff; stroke-width:3; fill:none; opacity:0}
+.habit.done .check svg{opacity:1}
+.habit .nm{font-size:13.5px; line-height:1.25}
+.habit .st{font-size:11.5px; color:var(--muted)}
+.flower-sm{width:26px; height:26px; align-self:flex-end; margin-top:2px}
+.col2{display:flex; flex-direction:column; gap:18px}
+.water .big{font-size:26px; font-weight:700; margin:10px 0 2px}
+.water .big span{font-size:14px; color:var(--muted); font-weight:400}
+.glasses{display:flex; gap:5px; margin:10px 0 14px; flex-wrap:wrap}
+.glass{width:22px; height:30px; border:1.5px solid var(--line); border-radius:4px 4px 8px 8px; position:relative; overflow:hidden}
+.glass i{position:absolute; left:0; right:0; bottom:0; height:0; background:var(--blue); transition:height .3s}
+.glass.full i{height:85%}
+.wbtns{display:flex; gap:8px}
+.wbtn{background:var(--card2); border:1px solid var(--line); color:var(--text); border-radius:9px; padding:7px 13px; font:inherit; font-size:13px; cursor:pointer}
+.wbtn:hover{border-color:var(--accent)}
+.wbtn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.sleep .gauge{margin:8px auto 4px; display:block}
+.sleep input[type=range]{width:100%; accent-color:var(--accent2)}
+.sleep .val{text-align:center; font-size:13px; color:var(--muted)}
+.grid-bottom{display:grid; grid-template-columns:1.2fr 1fr; gap:18px; margin-top:18px}
+.tree-wrap{display:flex; gap:18px; align-items:center}
+.tree-wrap svg{flex:none; width:210px; height:190px}
+.xp-line{font-size:22px; font-weight:700}
+.xp-sub{font-size:13px; color:var(--muted); margin-top:4px}
+.rhythm-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:12px; max-width:260px}
+.rh{aspect-ratio:1; border-radius:5px; background:var(--card2); border:1px solid var(--line)}
+.rh-labels{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; max-width:260px; font-size:10.5px; color:var(--muted); text-align:center; margin-top:6px}
+.rooms{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+.room{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px; font-size:13.5px; cursor:pointer; transition:border-color .15s}
+.room:hover{border-color:var(--accent)}
+.room .cap{font-size:11.5px; color:var(--muted); margin-top:4px}
+.room svg{width:20px; height:20px; stroke:var(--pink); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+
+/* СПИСКИ */
+.list-add{display:flex; gap:10px; margin:14px 0 18px; flex-wrap:wrap}
+.list-add input[type=text], .list-add textarea{
+  flex:1; min-width:220px; background:var(--card2); border:1px solid var(--line); border-radius:10px;
+  padding:10px 14px; color:var(--text); font:inherit; font-size:15px;
+}
+.list-add textarea{min-height:70px; resize:vertical}
+.list-add input:focus-visible, .list-add textarea:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+ul.list{list-style:none; display:flex; flex-direction:column; gap:8px; max-width:640px}
+ul.list li{display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 14px}
+ul.list .mark{width:20px; height:20px; border-radius:50%; border:2px solid var(--muted); flex:none; cursor:pointer; display:flex; align-items:center; justify-content:center}
+ul.list .mark svg{width:11px; height:11px; stroke:#fff; stroke-width:3; fill:none; opacity:0}
+li.done .mark{background:var(--good); border-color:var(--good)}
+li.done .mark svg{opacity:1}
+li.done .txt{color:var(--muted); text-decoration:line-through}
+ul.list .txt{flex:1}
+.del{background:none; border:0; color:var(--muted); font-size:18px; cursor:pointer; padding:2px 6px; border-radius:6px}
+.del:hover{color:#f07a9a}
+.del:focus-visible{outline:2px solid var(--accent)}
+.empty{color:var(--muted); font-size:14px; margin:10px 0}
+
+/* КАЛЕНДАРЬ */
+.cal-head{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+.cal-head b{font-size:18px; text-transform:capitalize}
+.cal-nav{background:var(--card2); border:1px solid var(--line); color:var(--text); width:34px; height:34px; border-radius:9px; font-size:16px; cursor:pointer}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; max-width:460px}
+.cal-dow{font-size:11.5px; color:var(--muted); text-align:center; padding:4px 0}
+.cal-day{aspect-ratio:1; border-radius:10px; background:var(--card2); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:14px; gap:3px}
+.cal-day.dim{opacity:.3}
+.cal-day.today{border-color:var(--accent); background:rgba(138,108,240,.14)}
+.cal-day .dot{width:6px; height:6px; border-radius:50%; background:var(--accent)}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  aside{position:static; height:auto}
+  nav{flex-direction:row; overflow-x:auto; padding-bottom:4px}
+  nav button{white-space:nowrap; width:auto}
+  .side-bottom{margin-top:12px; flex-direction:row; align-items:center}
+  main{padding:16px}
+  .grid-main,.grid-bottom{grid-template-columns:1fr}
+  .hero .greet{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">П</div>
+      <div><b>Мой планер</b><small>личное пространство</small></div>
+    </div>
+    <div class="side-label">Моё пространство</div>
+    <nav id="nav">
+      <button class="active" data-view="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Обзор</button>
+      <button data-view="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Календарь</button>
+      <button data-view="goals"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Цели</button>
+      <button data-view="habits"><svg viewBox="0 0 24 24"><path d="M12 21c-4-2-7-5-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 12c0 4-3 7-7 9z"/></svg>Привычки</button>
+      <button data-view="shelf"><svg viewBox="0 0 24 24"><path d="M5 4h4v16H5zM10 4h4v16h-4zM17 5l3 15-4 .8"/></svg>Полка</button>
+      <button data-view="thoughts"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Мысли</button>
+      <button data-view="wishes"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>Желания</button>
+    </nav>
+    <div class="side-bottom">
+      <button id="themeBtn"><svg viewBox="0 0 24 24"><path d="M20 13A8 8 0 1 1 11 4a7 7 0 0 0 9 9z"/></svg><span id="themeLbl">Лунная тема</span></button>
+      <div>2027 · год спокойствия</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <span class="chip" id="todayChip">Сегодня</span>
+      <div class="spacer"></div>
+      <span class="chip" id="dateChip"></span>
+      <button class="btn" id="newTaskBtn">+ Задача</button>
+    </div>
+
+    <!-- ОБЗОР -->
+    <section id="view-overview" class="view active">
+      <div class="hero reveal">
+        <div class="date" id="heroDate"></div>
+        <div class="greet" id="greet">Добрый вечер.</div>
+        <div class="bloom-line" id="bloomLine"></div>
+        <div class="bar"><i id="dayBar" style="width:0%"></i></div>
+        <div class="bar-cap" id="dayBarCap"></div>
+        <div class="flowers" id="flowers"></div>
+        <div class="wins" id="wins"></div>
+        <div class="countdown" id="countdown"></div>
+        <div class="xp" id="xpBadge"></div>
+      </div>
+
+      <div class="grid-main">
+        <div class="card reveal">
+          <h3>🌸 Привычки <span class="sub" id="habitsSub"></span></h3>
+          <div class="sub">Отмечайте сделанное — цветочки распускаются, копится опыт</div>
+          <div class="habits-grid" id="habitsGrid"></div>
+        </div>
+        <div class="col2">
+          <div class="card water reveal">
+            <h3>💧 Вода</h3>
+            <div class="big"><span id="waterNum">0</span> <span>/ 8 стаканов</span></div>
+            <div class="glasses" id="glasses"></div>
+            <div class="wbtns">
+              <button class="wbtn" id="waterPlus">+ Налить стакан</button>
+              <button class="wbtn" id="waterMinus">− Убрать</button>
+            </div>
+          </div>
+          <div class="card sleep reveal">
+            <h3>🌙 Сон</h3>
+            <svg class="gauge" width="180" height="100" viewBox="0 0 180 100">
+              <path d="M20 90 A70 70 0 0 1 160 90" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/>
+              <path id="sleepArc" d="M20 90 A70 70 0 0 1 160 90" fill="none" stroke="#a98ef5" stroke-width="12" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220"/>
+              <text id="sleepText" x="90" y="80" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="700">0 ч</text>
+            </svg>
+            <input type="range" id="sleepRange" min="0" max="12" step="0.5" value="0">
+            <div class="val">Цель — 8 часов. Сколько спали?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-bottom">
+        <div class="card reveal">
+          <h3>🌳 Дерево роста <span class="sub" id="treeLvl"></span></h3>
+          <div class="tree-wrap">
+            <svg viewBox="0 0 210 190" id="treeSvg">
+              <ellipse cx="105" cy="172" rx="62" ry="9" fill="rgba(169,142,245,.12)"/>
+              <path d="M105 170 C103 140 96 120 88 104 M105 170 C108 142 116 122 126 106 M105 170 C105 148 105 130 104 112" stroke="#8a6a4a" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M88 104 C80 96 74 88 72 78 M126 106 C134 98 140 90 142 80 M104 112 C98 100 94 92 92 84" stroke="#8a6a4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <g id="crown"></g>
+            </svg>
+            <div>
+              <div class="xp-line" id="xpLine"></div>
+              <div class="xp-sub" id="xpSub"></div>
+              <div class="xp-sub">Каждая отмеченная привычка — +5 XP, и дерево распускается сильнее</div>
+            </div>
+          </div>
+        </div>
+        <div class="card reveal">
+          <h3>📅 Ваш ритм <span class="sub">последние 5 недель</span></h3>
+          <div class="rhythm-grid" id="rhythmGrid"></div>
+          <div class="rh-labels"><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span></div>
+          <div class="sub" style="margin-top:10px">Ячейка ярче — чем больше привычек отмечено в тот день</div>
+        </div>
+      </div>
+
+      <div class="grid-bottom">
+        <div class="card reveal">
+          <h3>🏠 Комнатки вашей жизни</h3>
+          <div class="rooms" id="rooms"></div>
+        </div>
+        <div class="card reveal">
+          <h3>📋 Задачи на сегодня</h3>
+          <div class="sub">Пока пусто — добавьте первую задачу дня</div>
+          <div class="list-add"><input type="text" id="taskInput" placeholder="Новая задача"><button class="btn" data-add="tasks">Добавить</button></div>
+          <ul class="list" id="list-tasks"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- КАЛЕНДАРЬ -->
+    <section id="view-calendar" class="view">
+      <div class="card">
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev">‹</button>
+          <b id="calTitle"></b>
+          <button class="cal-nav" id="calNext">›</button>
+        </div>
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calGrid" style="margin-top:6px"></div>
+      </div>
+    </section>
+
+    <!-- ПРИВЫЧКИ -->
+    <section id="view-habits" class="view">
+      <div class="card">
+        <h3>🌸 Привычки</h3>
+        <div class="sub">Нажмите на карточку — привычка отмечена на сегодня</div>
+        <div class="habits-grid" id="habitsGrid2" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- ЦЕЛИ -->
+    <section id="view-goals" class="view">
+      <div class="card">
+        <h3>🎯 Цели</h3>
+        <div class="sub">Большие и маленькие — до конца года</div>
+        <div class="list-add"><input type="text" id="goalsInput" placeholder="Новая цель"><button class="btn" data-add="goals">Добавить</button></div>
+        <ul class="list" id="list-goals"></ul>
+      </div>
+    </section>
+
+    <!-- ПОЛКА -->
+    <section id="view-shelf" class="view">
+      <div class="card">
+        <h3>📚 Полка</h3>
+        <div class="sub">Прочитанное и читаемое</div>
+        <div class="list-add"><input type="text" id="shelfInput" placeholder="Название книги"><button class="btn" data-add="shelf">Добавить</button></div>
+        <ul class="list" id="list-shelf"></ul>
+      </div>
+    </section>
+
+    <!-- МЫСЛИ -->
+    <section id="view-thoughts" class="view">
+      <div class="card">
+        <h3>💭 Мысли</h3>
+        <div class="sub">Записывайте, что в голове — разгрузить её</div>
+        <div class="list-add"><textarea id="thoughtsInput" placeholder="Что на уме?"></textarea><button class="btn" data-add="thoughts">Записать</button></div>
+        <ul class="list" id="list-thoughts"></ul>
+      </div>
+    </section>
+
+    <!-- ЖЕЛАНИЯ -->
+    <section id="view-wishes" class="view">
+      <div class="card">
+        <h3>✨ Желания</h3>
+        <div class="sub">Мечты, которые хочется исполнить в 2027</div>
+        <div class="list-add"><input type="text" id="wishesInput" placeholder="Я хочу…"><button class="btn" data-add="wishes">Добавить</button></div>
+        <ul class="list" id="list-wishes"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+document.body.classList.add('js');
+
+var HABITS = [
+ {id:'read',  name:'Почитать',            color:'#f2a0c4', icon:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM16 4v13'},
+ {id:'walk',  name:'Утренняя прогулка',   color:'#f0b070', icon:'M12 3v3M5 6l2 2M19 6l-2 2M8 21h8M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM10 16h4'},
+ {id:'medit', name:'Медитация',           color:'#a98ef5', icon:'M12 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 9v5M5 15c2 2 5 3 7 3s5-1 7-3'},
+ {id:'water', name:'Пить воду',           color:'#8fb8f0', icon:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'},
+ {id:'bed',   name:'Заправить кровать',   color:'#8fd6a8', icon:'M3 18v-8h18v8M3 14h18M7 10V7h6v3'},
+ {id:'stretch',name:'Растяжка',           color:'#f2a0c4', icon:'M12 8v8M8 12h8M12 3l-2 3h4zM12 21l-2-3h4z'},
+ {id:'journal',name:'Дневник',            color:'#a98ef5', icon:'M16 3l5 5-11 11H5v-5zM14 5l5 5'},
+ {id:'skin',  name:'Уход за кожей',       color:'#f0b070', icon:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9 11h.01M15 11h.01M9 15c1.8 1.4 4.2 1.4 6 0'},
+ {id:'french',name:'Французский',         color:'#8fb8f0', icon:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'},
+ {id:'tidy',  name:'Порядок',             color:'#8fd6a8', icon:'M12 3l1.5 4L18 8.5 13.5 10 12 14l-1.5-4L6 8.5 10.5 7zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z'}
+];
+var ROOMS = [
+ {name:'Забота о себе', ids:['skin','journal','medit'], icon:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'},
+ {name:'Тело', ids:['walk','stretch','water'], icon:'M8 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 22l2-8-2-3 4-2 3 3h3M12 22l-1-7'},
+ {name:'Дом', ids:['bed','tidy'], icon:'M3 11l9-7 9 7M5 10v10h14V10'},
+ {name:'Путешествия', ids:[], icon:'M2 12l20-8-8 20-2.5-8z'}
+];
+var MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var MONN = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+var DOW = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+
+function today(){ var d=new Date(); return d.toISOString().slice(0,10); }
+function load(){ try{ return JSON.parse(localStorage.getItem('planner2027')||'{}')||{}; }catch(e){ return {}; } }
+var S = load();
+function save(){ localStorage.setItem('planner2027', JSON.stringify(S)); }
+
+function checks(day){ if(!S.checks) S.checks={}; if(!S.checks[day]) S.checks[day]={}; return S.checks[day]; }
+function xp(){ return S.xp||0; }
+function level(){ return 1 + Math.floor(xp()/50); }
+function xpToNext(){ return 50 - xp()%50; }
+function doneCount(day){ var c=checks(day), n=0; HABITS.forEach(function(h){ if(c[h.id]) n++; }); return n; }
+
+function flowerSVG(color, bloom, small){
+  var s = small?26:34;
+  if(!bloom) color = '#7d7494';
+  var petals='';
+  for(var i=0;i<5;i++){
+    petals += '<ellipse cx="20" cy="9" rx="6" ry="8" fill="'+color+'" opacity="'+(bloom?0.92:0.25)+'" transform="rotate('+(i*72)+' 20 20)"/>';
+  }
+  return '<svg viewBox="0 0 40 40" width="'+s+'" height="'+s+'" aria-hidden="true">'+petals+
+    '<circle cx="20" cy="20" r="5" fill="'+(bloom?'#fff0c0':'#5d5573')+'"/></svg>';
+}
+
+function renderHero(){
+  var now = new Date();
+  var day = today();
+  var done = doneCount(day);
+  var h = now.getHours();
+  var greet = h<5?'Доброй ночи.':(h<12?'Доброе утро.':(h<18?'Добрый день.':'Добрый вечер.'));
+  document.getElementById('greet').textContent = greet;
+  document.getElementById('heroDate').textContent = DOW[now.getDay()] + ', ' + now.getDate() + ' ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+  document.getElementById('bloomLine').textContent = done + ' из ' + HABITS.length + ' привычек в цвету';
+  var pct = Math.round(done/HABITS.length*100);
+  document.getElementById('dayBar').style.width = pct + '%';
+  document.getElementById('dayBarCap').textContent = 'День — ' + pct + '%';
+  document.getElementById('wins').textContent = '🎉 + ' + done + ' маленьких побед сегодня';
+  var c = new Date(now.getFullYear()+1, 0, 1) - now;
+  document.getElementById('countdown').textContent = 'До ' + (now.getFullYear()+1) + ' года — ' + Math.ceil(c/86400000) + ' ' + plural(Math.ceil(c/86400000),['день','дня','дней']) + '. Каждый день — шаг к слову «Рост»';
+  document.getElementById('xpBadge').textContent = 'Ур. ' + level() + ' · ' + xp() + ' XP';
+  var fw = document.getElementById('flowers'); fw.innerHTML='';
+  HABITS.forEach(function(hb){ fw.insertAdjacentHTML('beforeend', flowerSVG(hb.color, !!checks(day)[hb.id])); });
+}
+
+function plural(n,f){ var n10=n%10,n100=n%100; if(n10==1&&n100!=11)return f[0]; if(n10>=2&&n10<=4&&(n100<10||n100>=20))return f[1]; return f[2]; }
+
+function habitCard(hb, day){
+  var done = !!checks(day)[hb.id];
+  var streak = S.streak && S.streak[hb.id] ? S.streak[hb.id] : 0;
+  return '<div class="habit'+(done?' done':'')+'" data-id="'+hb.id+'" role="button" tabindex="0" aria-pressed="'+done+'">'+
+    '<div class="top"><span class="check"><svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg></span><span class="nm">'+hb.name+'</span></div>'+
+    '<span class="st">'+(streak? 'серия: '+streak+' '+plural(streak,['день','дня','дней']) : 'серия: 0')+'</span>'+
+    '<span class="flower-sm">'+flowerSVG(hb.color, done, true)+'</span></div>';
+}
+
+function renderHabits(){
+  var day = today();
+  var g1 = document.getElementById('habitsGrid'), g2 = document.getElementById('habitsGrid2');
+  var html = HABITS.map(function(hb){ return habitCard(hb, day); }).join('');
+  g1.innerHTML = html;
+  g2.innerHTML = html;
+  var done = doneCount(day);
+  var sub = done + ' из ' + HABITS.length + ' сегодня';
+  document.getElementById('habitsSub').textContent = sub;
+  document.querySelectorAll('.habit').forEach(function(el){
+    el.addEventListener('click', toggleHabit);
+    el.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleHabit.call(el); } });
+  });
+}
+
+function toggleHabit(){
+  var id = this.getAttribute('data-id');
+  var day = today();
+  var c = checks(day);
+  if(c[id]){ delete c[id]; S.xp = Math.max(0, xp()-5); if(S.streak && S.streak[id]) S.streak[id] = Math.max(0, S.streak[id]-1); }
+  else { c[id]=true; S.xp = xp()+5; S.streak = S.streak||{}; S.streak[id] = (S.streak[id]||0)+1; }
+  S.log = S.log||{}; S.log[day] = doneCount(day);
+  save();
+  renderHabits(); renderHero(); renderTree(); renderRhythm(); renderRooms();
+}
+
+function renderWater(){
+  S.water = S.water||0;
+  document.getElementById('waterNum').textContent = S.water;
+  var g = document.getElementById('glasses'); g.innerHTML='';
+  for(var i=0;i<8;i++) g.insertAdjacentHTML('beforeend','<span class="glass'+(i<S.water?' full':'')+'"><i></i></span>');
+}
+document.getElementById('waterPlus').addEventListener('click', function(){ if(S.water<8){ S.water++; save(); renderWater(); } });
+document.getElementById('waterMinus').addEventListener('click', function(){ if(S.water>0){ S.water--; save(); renderWater(); } });
+
+function renderSleep(){
+  var v = S.sleep||0;
+  var r = document.getElementById('sleepRange'); r.value = v;
+  var off = 220 - 220*(v/12);
+  document.getElementById('sleepArc').setAttribute('stroke-dashoffset', off);
+  document.getElementById('sleepText').textContent = v + ' ч';
+}
+document.getElementById('sleepRange').addEventListener('input', function(){
+  S.sleep = parseFloat(this.value); save(); renderSleep();
+});
+
+function renderTree(){
+  var x = xp(), lvl = level();
+  document.getElementById('xpLine').textContent = x + ' XP';
+  document.getElementById('xpSub').textContent = x!==0 ? (xpToNext()+' XP до уровня '+(lvl+1)) : 'Отметьте первую привычку — и дерево оживёт';
+  document.getElementById('treeLvl').textContent = 'Уровень ' + lvl;
+  var bloom = Math.min(14, 1+Math.floor(xp()/40));
+  var c = document.getElementById('crown'); c.innerHTML='';
+  var spots = [[88,96],[104,88],[122,98],[76,86],[134,88],[96,72],[114,74],[126,66],[84,66],[106,60],[140,74],[70,74],[116,88],[94,84]];
+  for(var i=0;i<spots.length;i++){
+    var on = i<bloom;
+    c.insertAdjacentHTML('beforeend','<circle cx="'+spots[i][0]+'" cy="'+spots[i][1]+'" r="'+(on?7:5)+'" fill="'+(on?'#f2a0c4':'#4a4066')+'" opacity="'+(on?0.95:0.8)+'"/>');
+  }
+}
+
+function renderRhythm(){
+  var g = document.getElementById('rhythmGrid'); g.innerHTML='';
+  var d = new Date(); d.setDate(d.getDate()-34);
+  for(var i=0;i<35;i++){
+    var ds = d.toISOString().slice(0,10);
+    var n = (S.log && S.log[ds])||0;
+    var op = n===0?1:0.25+0.75*(n/HABITS.length);
+    var col = n===0?'var(--card2)':'rgba(138,108,240,'+op.toFixed(2)+')';
+    g.insertAdjacentHTML('beforeend','<span class="rh" style="background:'+col+'" title="'+ds+': '+n+' привычек"></span>');
+    d.setDate(d.getDate()+1);
+  }
+}
+
+function renderRooms(){
+  var day = today(), c = checks(day);
+  var r = document.getElementById('rooms'); r.innerHTML='';
+  ROOMS.forEach(function(room){
+    var total = room.ids.length, done = 0;
+    room.ids.forEach(function(id){ if(c[id]) done++; });
+    var cap = room.ids.length ? (done+' из '+total+' привычек сегодня') : (S.wishes? S.wishes.length+' желаний' : 'мечты ждут');
+    r.insertAdjacentHTML('beforeend','<div class="room" data-nav="'+(room.ids.length?'habits':'wishes')+'" tabindex="0" role="button"><svg viewBox="0 0 24 24"><path d="'+room.icon+'"/></svg><div>'+room.name+'</div><div class="cap">'+cap+'</div></div>');
+  });
+  r.querySelectorAll('.room').forEach(function(el){
+    el.addEventListener('click', function(){ switchView(this.getAttribute('data-nav')); });
+    el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ switchView(this.getAttribute('data-nav')); } });
+  });
+}
+
+/* СПИСКИ */
+var LISTS = {tasks:{},goals:{},shelf:{},thoughts:{},wishes:{}};
+function getList(name){ if(!S[name]) S[name]=[]; return S[name]; }
+function renderList(name){
+  var ul = document.getElementById('list-'+name); if(!ul) return;
+  var items = getList(name);
+  if(!items.length){ ul.innerHTML = '<div class="empty">Пока пусто — самое время добавить первое</div>'; return; }
+  ul.innerHTML='';
+  items.forEach(function(item, i){
+    var li = document.createElement('li');
+    if(item.done) li.className='done';
+    var mark = document.createElement('span'); mark.className='mark'; mark.setAttribute('role','button'); mark.tabIndex=0;
+    mark.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg>';
+    var txt = document.createElement('span'); txt.className='txt'; txt.textContent=item.t;
+    var del = document.createElement('button'); del.className='del'; del.textContent='×'; del.setAttribute('aria-label','Удалить');
+    mark.addEventListener('click', function(){ items[i].done = !items[i].done; save(); renderList(name); });
+    mark.addEventListener('keydown', function(e){ if(e.key==='Enter'){ items[i].done=!items[i].done; save(); renderList(name); } });
+    del.addEventListener('click', function(){ items.splice(i,1); save(); renderList(name); });
+    li.appendChild(mark); li.appendChild(txt); li.appendChild(del); ul.appendChild(li);
+  });
+}
+document.querySelectorAll('[data-add]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var name = this.getAttribute('data-add');
+    var inp = document.getElementById(name+'Input');
+    var v = inp.value.trim(); if(!v) return;
+    getList(name).push({t:v, done:false}); save(); inp.value=''; renderList(name); inp.focus();
+  });
+});
+document.getElementById('newTaskBtn').addEventListener('click', function(){
+  var inp = document.getElementById('taskInput'); inp.focus();
+});
+
+/* КАЛЕНДАРЬ */
+var calOffset = 0;
+function renderCalendar(){
+  var now = new Date();
+  var d = new Date(now.getFullYear(), now.getMonth()+calOffset, 1);
+  document.getElementById('calTitle').textContent = MONN[d.getMonth()] + ' ' + d.getFullYear();
+  var dw = document.getElementById('calDow'); dw.innerHTML='';
+  ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(x){ dw.insertAdjacentHTML('beforeend','<span class="cal-dow">'+x+'</span>'); });
+  var g = document.getElementById('calGrid'); g.innerHTML='';
+  var first = (d.getDay()+6)%7;
+  for(var i=0;i<first;i++) g.insertAdjacentHTML('beforeend','<span></span>');
+  var days = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  var t = today();
+  for(var dd=1; dd<=days; dd++){
+    var ds = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+    var cls = 'cal-day'+(ds===t?' today':'');
+    var dot = (S.log && S.log[ds]) ? '<span class="dot"></span>' : '';
+    g.insertAdjacentHTML('beforeend','<span class="'+cls+'">'+dd+dot+'</span>');
+  }
+}
+document.getElementById('calPrev').addEventListener('click', function(){ calOffset--; renderCalendar(); });
+document.getElementById('calNext').addEventListener('click', function(){ calOffset++; renderCalendar(); });
+
+/* НАВИГАЦИЯ И ТЕМА */
+function switchView(name){
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-view')===name); });
+  if(name==='calendar') renderCalendar();
+}
+document.querySelectorAll('#nav button').forEach(function(b){
+  b.addEventListener('click', function(){ switchView(this.getAttribute('data-view')); });
+});
+function applyTheme(){
+  var light = S.theme==='light';
+  document.body.classList.toggle('light', light);
+  document.getElementById('themeLbl').textContent = light ? 'Дневная тема' : 'Лунная тема';
+}
+document.getElementById('themeBtn').addEventListener('click', function(){
+  S.theme = S.theme==='light' ? 'dark' : 'light'; save(); applyTheme();
+});
+
+/* ЧАСЫ */
+function tickTop(){
+  var now = new Date();
+  var t = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('dateChip').textContent = DOW[now.getDay()]+', '+now.getDate()+' '+MONTHS[now.getMonth()]+' · '+t;
+}
+tickTop(); setInterval(tickTop, 30000);
+
+/* ВЫПЛЫВАНИЕ */
+var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('on'); }); },{threshold:.08});
+document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+/* СТАРТ */
+applyTheme();
+renderHero(); renderHabits(); renderWater(); renderSleep(); renderTree(); renderRhythm(); renderRooms();
+['tasks','goals','shelf','thoughts','wishes'].forEach(renderList);
+})();
+</script>
+</body>
+</html>
