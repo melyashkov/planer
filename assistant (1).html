@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ассистент цели — путь к 50 000</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#171226; --bg2:#1f1834; --card:#241c3e; --card2:#2c234d;
+  --text:#efe9ff; --muted:#a99ccb; --accent:#e8558f; --accent2:#b44bd6;
+  --gold:#e9b96a; --good:#7ddba3; --line:#3a2f5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 700px at 80% -10%, #3d2350 0%, transparent 60%),
+     radial-gradient(900px 600px at -10% 30%, #33204a 0%, transparent 55%), var(--bg);
+     color:var(--text); font-family:'Manrope',Arial,sans-serif; font-size:16px; line-height:1.55; min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 70px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(23,18,38,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1060px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700}
+.logo .sq{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:22px}
+nav.topnav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.topnav a{text-decoration:none;color:var(--muted);padding:7px 12px;border-radius:9px;font-size:14px}
+nav.topnav a:hover,nav.topnav a.act{color:var(--text);background:var(--card2)}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600}
+h1{font-size:34px;margin:34px 0 6px}
+h2{font-size:26px;margin:0 0 14px}
+.lead{color:var(--muted);max-width:640px}
+section{margin-top:44px;scroll-margin-top:70px}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1.4fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+.mut{color:var(--muted);font-size:14px}
+.small{font-size:13px}
+/* цель */
+.goal-big{font-family:'Cormorant Garamond',Georgia,serif;font-size:44px;font-weight:600}
+.bar{height:12px;border-radius:8px;background:#181229;border:1px solid var(--line);overflow:hidden;margin:12px 0 6px}
+.bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:8px;transition:width .5s}
+.rowflex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text],textarea,select{background:#181229;border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;width:100%}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+button{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;border-radius:10px;
+  padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s, filter .15s}
+button:hover{filter:brightness(1.12)} button:active{transform:scale(.97)}
+button.ghost{background:var(--card2);border:1px solid var(--line);color:var(--text);font-weight:500}
+/* ниши */
+.niche{display:flex;flex-direction:column;gap:12px}
+.niche .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.niche h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:22px;font-weight:600}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.main{border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.progress-line{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .15s;user-select:none}
+.check:hover{background:rgba(255,255,255,.04)}
+.check input{display:none}
+.check .box{width:20px;height:20px;min-width:20px;margin-top:2px;border-radius:6px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center}
+.check.done .box{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+.check.done .box:after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.check.done .lbl{color:var(--muted);text-decoration:line-through}
+/* день */
+.daily{display:grid;gap:8px}
+.streak{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.stat:last-child{border-bottom:none}
+/* неделя */
+.week{border-left:3px solid var(--accent2);padding:4px 0 4px 16px}
+.week h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:600;margin-bottom:4px}
+.week .now{color:var(--gold);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.week ul{margin:8px 0 0 18px;color:var(--muted)}
+.week li{margin:4px 0}
+.week.current{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(233,185,106,.08),transparent 70%);border-radius:0 12px 12px 0;padding:10px 0 10px 16px}
+/* правила */
+.rules li{margin:8px 0}
+footer{margin-top:60px;color:var(--muted);font-size:13px;text-align:center}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.reveal.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--card2);
+  border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="logo"><div class="sq">А</div>Ассистент цели</div>
+  <nav class="topnav">
+    <a href="#goal">Цель</a><a href="#niches">Направления</a><a href="#plan">План по неделям</a>
+    <a href="#day">Мой день</a><a href="#rules">Правила</a>
+  </nav>
+</div></header>
+
+<div class="wrap">
+
+<h1>Путь к 50 000 ₽</h1>
+<p class="lead">Три направления идут параллельно, но в разных пропорциях: одно — основное, по нему деньги;
+второе — обучающее, по нему чеки выше к весне; третье — лёгкое, по нему первые отклики.
+Каждый вечер страница спросит: что сделал сегодня.</p>
+
+<section id="goal">
+<h2>Цель января</h2>
+<div class="grid g2">
+  <div class="card">
+    <div class="mut">Заработано в январе</div>
+    <div class="goal-big" id="earned-big">0 ₽</div>
+    <div class="bar"><i id="goal-bar" style="width:0%"></i></div>
+    <div class="mut" id="goal-hint">Осталось 50 000 ₽ · до 31 января</div>
+    <div class="rowflex" style="margin-top:14px">
+      <input type="number" id="earn-input" placeholder="Сумма заказа, ₽" min="0" style="max-width:220px">
+      <button id="earn-add">Записать</button>
+      <button class="ghost" id="earn-clear">Очистить месяц</button>
+    </div>
+    <div id="earn-list" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:20px">Где мы сейчас</h2>
+    <div class="stat"><span>Портфолио</span><b id="st-pf">0 / 3 демо</b></div>
+    <div class="stat"><span>Профиль на Kwork</span><b id="st-kw">не создан</b></div>
+    <div class="stat"><span>Отправлено откликов</span><b id="st-off">0</b></div>
+    <div class="stat"><span>Первый заказ</span><b id="st-first">—</b></div>
+    <div class="stat"><span>Заработано</span><b id="st-earn">0 ₽</b></div>
+    <p class="mut small" style="margin-top:10px">Строки «Портфолио», «Профиль» и «Первый заказ» отмечаются галочками ниже, в разделе «Направления».</p>
+  </div>
+</div>
+</section>
+
+<section id="niches">
+<h2>Три направления · 70 / 20 / 10</h2>
+<div class="grid g3">
+
+  <div class="card niche" data-niche="sites">
+    <div><span class="chip main">70% времени · деньги в январе</span></div>
+    <h3>Сайты и лендинги</h3>
+    <div class="progress-line"><span>Прогресс</span><b id="p-sites">0%</b></div>
+    <div class="bar"><i id="pb-sites" style="width:0%"></i></div>
+    <div id="c-sites"></div>
+  </div>
+
+  <div class="card niche" data-niche="bots">
+    <div><span class="chip">20% времени · чеки выше к весне</span></div>
+    <h3>Боты и автоматизация</h3>
+    <div class="progress-line"><span>Прогресс</span><b id="p-bots">0%</b></div>
+    <div class="bar"><i id="pb-bots" style="width:0%"></i></div>
+    <div id="c-bots"></div>
+  </div>
+
+  <div class="card niche" data-niche="content">
+    <div><span class="chip">10% времени · лёгкий старт</span></div>
+    <h3>Контент и тексты</h3>
+    <div class="progress-line"><span>Прогресс</span><b id="p-content">0%</b></div>
+    <div class="bar"><i id="pb-content" style="width:0%"></i></div>
+    <div id="c-content"></div>
+  </div>
+
+</div>
+</section>
+
+<section id="plan">
+<h2>План по неделям</h2>
+<div class="card" id="weeks"></div>
+</section>
+
+<section id="day">
+<h2>Мой день</h2>
+<div class="grid g2">
+  <div class="card">
+    <div class="rowflex" style="justify-content:space-between">
+      <h2 style="margin:0">Чек-лист на сегодня</h2>
+      <div class="mut" id="today-date"></div>
+    </div>
+    <div class="daily" id="daily"></div>
+    <div class="rowflex" style="margin-top:14px">
+      <div class="streak" id="streak">🔥 0</div>
+      <span class="mut">дней подряд с выполненным чек-листом</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:20px">Вечерний отчёт</h2>
+    <p class="mut small">Три вопроса перед сном. Ответы сохраняются по датам.</p>
+    <label class="small mut">Что я сегодня сделал(а) для цели?</label>
+    <textarea id="j1" rows="2" style="margin:6px 0 10px"></textarea>
+    <label class="small mut">Что завтра будет первым действием?</label>
+    <textarea id="j2" rows="2" style="margin:6px 0 10px"></textarea>
+    <label class="small mut">Что меня сегодня отвлекло?</label>
+    <textarea id="j3" rows="2" style="margin:6px 0 10px"></textarea>
+    <div class="rowflex">
+      <button id="j-save">Сохранить отчёт</button>
+      <button class="ghost" id="j-prev">← Вчера</button>
+      <button class="ghost" id="j-today">Сегодня →</button>
+    </div>
+    <div class="mut small" id="j-note" style="margin-top:8px"></div>
+  </div>
+</div>
+</section>
+
+<section id="rules">
+<h2>Правила ассистента</h2>
+<div class="card">
+<ul class="rules">
+  <li><b>Правило 70/20/10.</b> Основное время — на лендинги: это самый короткий путь к деньгам. Боты — втрое меньше, контент — по остатку.</li>
+  <li><b>Ниши не меняются до 1 февраля.</b> Захотелось бросить — запиши желание в вечерний отчёт и продолжай. Смена курса разрешена только раз в месяц.</li>
+  <li><b>День считается, если закрыто минимум 3 пункта чек-листа.</b> Меньше — день «пустой», серия не растёт.</li>
+  <li><b>Отклики важнее идеальности.</b> Пять откликов в день ценнее третьего переделанного демо.</li>
+  <li><b>Первый заказ можно брать за 3–5 тыс.</b> Его задача — отзыв и опыт, не доход.</li>
+  <li><b>Каждую субботу — ревизия:</b> что заработано, сколько откликов, что мешало. Менять только цифры на странице, не направление.</li>
+</ul>
+</div>
+</section>
+
+<footer>Ассистент цели · данные хранятся на этом устройстве · <a href="https://melyashkov.github.io/planer/" style="color:var(--muted)">← к планеру</a></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var KEY='assistant_v1';
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function save(s){localStorage.setItem(KEY,JSON.stringify(s))}
+var S=load();
+S.daily=S.daily||{}; S.earn=S.earn||[]; S.niches=S.niches||{}; S.journal=S.journal||{}; S.flags=S.flags||{};
+var NICHES={
+ sites:{title:'Сайты и лендинги',items:[
+  ['Сделать демо №1: лендинг салона красоты','pf'],
+  ['Сделать демо №2: страница портфолио фотографа','pf'],
+  ['Сделать демо №3: сайт доставки или такси','pf'],
+  ['Создать профиль на Kwork с портфолио','kw'],
+  ['Разместить 3 кворка (лендинг, правки, срочный сайт)','kw'],
+  ['Отправить первые 10 откликов','off'],
+  ['Получить первый заказ (любая цена)','first'],
+  ['Сдать первый заказ и получить отзыв','done']
+ ]},
+ bots:{title:'Боты и автоматизация',items:[
+  ['Пройти основы Python: переменные, функции, циклы'],
+  ['Сделать бота «запись клиента» на aiogram по уроку'],
+  ['Разобрать n8n: связка «форма → таблица → уведомление»'],
+  ['Собрать демо-бота для салона или студии'],
+  ['Добавить в Kwork услугу «бот для записи клиентов»'],
+  ['Найти 10 примеров автоматизаций и разобрать одну']
+ ]},
+ content:{title:'Контент и тексты',items:[
+  ['Разобрать 20 карточек на маркетплейсе и их структуру'],
+  ['Написать 3 демо-карточки товара'],
+  ['Написать 3 демо-описания для интернет-магазина'],
+  ['Добавить услугу «тексты для карточек» на биржи'],
+  ['Отправить 5 откликов на текстовые заказы']
+ ]}
+};
+var DAILY=[
+ ['Поработал(а) над основной нишей 2 часа',1],
+ ['Отправил(а) минимум 5 откликов или контактов',2],
+ ['Учился(лась) 30 минут по одному из направлений',3],
+ ['Сделал(а) один видимый шаг: демо, кворк, пост, письмо',4],
+ ['Записал(а) вечерний отчёт',5]
+];
+var WEEKS=[
+ {t:'Неделя 1 · 1–4 января',items:['Выбрать финально: основная ниша — лендинги. Разрешаю себе не сомневаться до 1 февраля','Сделать демо-лендинг №1 целиком: шапка, блоки, форма, адаптив под телефон','Разобраться, как оформлять профиль и кворки на Kwork: посмотреть 5 профилей конкурентов']},
+ {t:'Неделя 2 · 5–11 января',items:['Демо №2 и демо №3','Профиль на Kwork готов, размещены 3 услуги','Первые 10–15 откликов: цена ниже рынка, скорость ответа максимум 30 минут','Начать Python-уроки: 3 занятия по 40 минут']},
+ {t:'Неделя 3 · 12–18 января',items:['Первый заказ (цель — не деньги, а отзыв). Откликаться даже на дешёвые','Продолжать отклики: минимум 5 в день','Демо-бот «запись клиента» готов','Тексты: 3 демо-карточки, услуга добавлена']},
+ {t:'Неделя 4 · 19–25 января',items:['Отработать заказы на совесть, просить отзыв после сдачи','Поднять цены после 2–3 отзывов','15–20 откликов в неделю, отвечать быстро','Ревизия субботы: посчитать отклики, конверсию, заработок']},
+ {t:'Неделя 5 · 26–31 января',items:['Добить заказы января и собрать итог: сколько заработано','Составить план февраля по цифрам января','Если заработано меньше 30 тыс. — усилия смещаем на отклики и скорость, ниши остаются те же']}
+];
+function el(id){return document.getElementById(id)}
+function toast(m){var t=el('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)}
+function money(n){return n.toLocaleString('ru-RU')+' ₽'}
+
+/* цель */
+function renderGoal(){
+ var sum=S.earn.reduce(function(a,b){return a+b.amount},0);
+ el('earned-big').textContent=money(sum);
+ el('goal-bar').style.width=Math.min(100,sum/50000*100)+'%';
+ el('st-earn').textContent=money(sum);
+ el('goal-hint').textContent=sum>=50000?'Цель января достигнута 🎉':'Осталось '+money(50000-sum)+' · до 31 января';
+ el('earn-list').innerHTML='';
+ S.earn.slice().reverse().forEach(function(e){
+   var d=document.createElement('div');d.className='stat';
+   var a=document.createElement('span');a.textContent=e.date;
+   var b=document.createElement('b');b.textContent=money(e.amount);
+   d.appendChild(a);d.appendChild(b);el('earn-list').appendChild(d);
+ });
+}
+el('earn-add').addEventListener('click',function(){
+ var v=parseFloat(el('earn-input').value);
+ if(!v||v<=0){toast('Введите сумму больше нуля');return}
+ S.earn.push({date:today(),amount:v});save(S);el('earn-input').value='';renderGoal();toast('Записал: '+money(v));
+});
+el('earn-clear').addEventListener('click',function(){S.earn=[];save(S);renderGoal();toast('Месяц очищен')});
+
+/* ниши */
+function renderNiches(){
+ Object.keys(NICHES).forEach(function(k){
+   var box=el('c-'+k);box.innerHTML='';
+   S.niches[k]=S.niches[k]||{};
+   NICHES[k].items.forEach(function(it,idx){
+     var row=document.createElement('label');row.className='check'+(S.niches[k][idx]?' done':'');
+     var bx=document.createElement('span');bx.className='box';
+     var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!S.niches[k][idx];
+     var lb=document.createElement('span');lb.className='lbl';lb.textContent=it[0];
+     cb.addEventListener('change',function(){
+       S.niches[k][idx]=cb.checked;
+       if(it[1])S.flags[it[1]]=cb.checked;
+       save(S);renderNiches();renderStats();
+     });
+     row.appendChild(bx);row.appendChild(cb);row.appendChild(lb);box.appendChild(row);
+   });
+   var done=NICHES[k].items.filter(function(_,i){return S.niches[k][i]}).length;
+   var pct=Math.round(done/NICHES[k].items.length*100);
+   el('p-'+k).textContent=pct+'%';el('pb-'+k).style.width=pct+'%';
+ });
+}
+function renderStats(){
+ el('st-pf').textContent=(S.flags.pf?3:0)+' / 3 демо';
+ el('st-kw').textContent=S.flags.kw?'создан':'не создан';
+ el('st-first').textContent=S.flags.first?'есть':'—';
+}
+
+/* недели */
+function renderWeeks(){
+ var now=new Date(),d=now.getDate();
+ var spans=[[1,4],[5,11],[12,18],[19,25],[26,31]];
+ var box=el('weeks');box.innerHTML='';box.className='card';
+ WEEKS.forEach(function(w,i){
+   var dv=document.createElement('div');dv.className='week'+(d>=spans[i][0]&&d<=spans[i][1]?' current':'');
+   var h=document.createElement('h3');h.textContent=w.t;dv.appendChild(h);
+   if(d>=spans[i][0]&&d<=spans[i][1]){var n=document.createElement('div');n.className='now';n.textContent='текущая неделя';dv.appendChild(n)}
+   var u=document.createElement('ul');
+   w.items.forEach(function(t){var li=document.createElement('li');li.textContent=t;u.appendChild(li)});
+   dv.appendChild(u);box.appendChild(dv);
+ });
+}
+
+/* день */
+var viewDate=today();
+function renderDaily(){
+ el('today-date').textContent=new Date().split?viewDate:viewDate.split('-').reverse().join('.');
+ var box=el('daily');box.innerHTML='';
+ S.daily[viewDate]=S.daily[viewDate]||{};
+ DAILY.forEach(function(it,i){
+   var row=document.createElement('label');row.className='check'+(S.daily[viewDate][i]?' done':'');
+   var bx=document.createElement('span');bx.className='box';
+   var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!S.daily[viewDate][i];
+   var lb=document.createElement('span');lb.className='lbl';lb.textContent=it[0];
+   cb.addEventListener('change',function(){
+     S.daily[viewDate][i]=cb.checked;save(S);
+     row.classList.toggle('done',cb.checked);
+     renderStreak();
+   });
+   row.appendChild(bx);row.appendChild(cb);row.appendChild(lb);box.appendChild(row);
+ });
+ renderStreak();
+}
+function renderStreak(){
+ var n=0,d=new Date(viewDate.split('-')[0],viewDate.split('-')[1]-1,viewDate.split('-')[2]);
+ while(true){
+   var k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   var cnt=Object.keys(S.daily[k]||{}).filter(function(x){return S.daily[k][x]}).length;
+   if(cnt>=3){n++}else{break}
+   d.setDate(d.getDate()-1);
+ }
+ el('streak').textContent='🔥 '+n;
+}
+el('j-prev').addEventListener('click',function(){var d=new Date(viewDate+'T12:00');d.setDate(d.getDate()-1);viewDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');renderDaily();renderJournal();toast('Переключил на '+viewDate)});
+el('j-today').addEventListener('click',function(){viewDate=today();renderDaily();renderJournal();toast('Сегодня '+viewDate)});
+function renderJournal(){
+ S.journal[viewDate]=S.journal[viewDate]||{};
+ el('j1').value=S.journal[viewDate].a||'';el('j2').value=S.journal[viewDate].b||'';el('j3').value=S.journal[viewDate].c||'';
+ el('j-note').textContent=S.journal[viewDate].saved?'Сохранено '+viewDate:'';
+}
+el('j-save').addEventListener('click',function(){
+ S.journal[viewDate]={a:el('j1').value,b:el('j2').value,c:el('j3').value,saved:true};
+ S.daily[viewDate][4]=true;save(S);renderDaily();renderJournal();toast('Отчёт сохранён');
+});
+
+/* reveal */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}})},{threshold:.12});
+document.querySelectorAll('section').forEach(function(s){s.classList.add('reveal');io.observe(s)});
+
+/* nav active */
+var links=document.querySelectorAll('nav.topnav a');
+var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('act',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section').forEach(function(s){io2.observe(s)});
+
+renderGoal();renderNiches();renderStats();renderWeeks();renderDaily();renderJournal();
+})();
+</script>
+</body>
+</html>
