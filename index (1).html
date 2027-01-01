@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой планер</title>
+<style>
+:root{
+  --bg:#1a1124; --side:#221732; --card:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.1); --tx:#f2ecf6; --dim:#b1a2c6; --acc:#e58aa0; --acc2:#b58ce8;
+  --gold:#f2c98a; --green:#9fd8b4; --blue:#8fc4ee; --h1:#4d3557; --h2:#7c4a6e; --h3:#e58aa0;
+  --shadow:0 12px 32px rgba(0,0,0,.35);
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'Manrope','PT Sans',Arial,sans-serif;
+}
+body.light{
+  --bg:#f7efe6; --side:#f1e5d6; --card:#ffffff; --panel2:#f6ece1;
+  --line:#e8d9ca; --tx:#43313c; --dim:#967e8b; --acc:#b04358; --acc2:#8a5cc9;
+  --gold:#b98a3e; --green:#4e9a6b; --blue:#4d8fc0; --h1:#ecd8de; --h2:#dcb2c0; --h3:#b04358;
+  --shadow:0 8px 22px rgba(120,80,70,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans);color:var(--tx);font-size:15px;line-height:1.5;
+  background:
+    radial-gradient(900px 500px at 85% -8%, rgba(124,44,84,.35) 0%, transparent 60%),
+    radial-gradient(800px 500px at -8% 108%, rgba(60,26,72,.5) 0%, transparent 55%),
+    var(--bg);
+}
+body.light{background:radial-gradient(900px 500px at 85% -8%, rgba(240,205,170,.55) 0%, transparent 60%),var(--bg)}
+.app{display:flex;min-height:100vh}
+/* ---- Боковая панель ---- */
+.side{width:232px;flex-shrink:0;background:var(--side);border-right:1px solid var(--line);
+  padding:18px 12px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 14px}
+.logo{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-family:var(--serif);font-size:23px;font-weight:700;
+  box-shadow:0 4px 14px rgba(229,138,160,.35)}
+.bname{font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.1}
+.bsub{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.slabel{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding:10px 12px 6px}
+nav{display:flex;flex-direction:column;gap:2px}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;
+  color:var(--dim);font:inherit;font-size:14px;padding:9px 12px;border-radius:11px;cursor:pointer;transition:.18s}
+.nav-btn:hover{color:var(--tx);background:var(--panel2)}
+.nav-btn.active{color:var(--tx);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.theme-btn{margin-top:auto}
+.side-note{font-size:10px;color:var(--dim);padding:8px 12px 0;opacity:.7}
+/* ---- Основная часть ---- */
+.mainwrap{flex:1;min-width:0;padding:20px 26px 70px;max-width:1180px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.ptitle{font-family:var(--serif);font-size:30px;font-weight:700}
+.tactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;color:var(--dim);background:var(--card)}
+.btn-chip{cursor:pointer;font:inherit;transition:.18s}
+.btn-chip:hover{color:var(--tx);border-color:var(--acc)}
+/* ---- Герой ---- */
+.hero{position:relative;border-radius:20px;padding:22px 24px 18px;color:#fff;overflow:hidden;box-shadow:var(--shadow);
+  background:linear-gradient(115deg,#2c1836 0%,#5a2248 42%,#9c4a52 72%,#d0885c 100%)}
+body.light .hero{background:linear-gradient(115deg,#7a3a56 0%,#a85360 45%,#d98a63 80%,#f0c08a 100%)}
+.hero-date{font-size:12.5px;color:rgba(255,255,255,.85);display:flex;gap:7px;align-items:center}
+.hero h1{font-family:var(--serif);font-size:38px;font-weight:600;margin:4px 0 2px}
+.hero-sub{font-size:13.5px;color:rgba(255,255,255,.9);margin-bottom:12px}
+.hbar{height:6px;border-radius:99px;background:rgba(255,255,255,.28);max-width:420px;overflow:hidden}
+.hbar i{display:block;height:100%;background:#fff;border-radius:99px;transition:.5s}
+.hero-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;gap:10px;flex-wrap:wrap}
+.flowers{display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap}
+.lvl{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;font-size:12px;color:#fff}
+/* ---- Сетка обзора ---- */
+.grid{display:grid;gap:14px;margin-top:14px}
+.g1{grid-template-columns:2fr 1fr}
+.g2{grid-template-columns:1.05fr 1.05fr .95fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-weight:700;font-size:14px}
+.dim{color:var(--dim);font-weight:500;font-size:12.5px}
+.badge{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;color:var(--dim);white-space:nowrap}
+/* ---- Привычки-плитки ---- */
+.htiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px;cursor:pointer;transition:.18s}
+.tile:hover{transform:translateY(-2px);border-color:var(--acc)}
+.tile.done{border-color:var(--acc);background:linear-gradient(135deg,rgba(229,138,160,.16),rgba(181,140,232,.1))}
+body.light .tile.done{background:linear-gradient(135deg,rgba(176,67,88,.1),rgba(138,92,201,.08))}
+.tile-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.check{width:22px;height:22px;border-radius:50%;border:2px solid var(--dim);display:inline-flex;align-items:center;
+  justify-content:center;font-size:11px;color:transparent;transition:.18s;flex-shrink:0}
+.tile.done .check,.check.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tile-name{font-size:13.5px;font-weight:600;line-height:1.25}
+.tile-cnt{font-size:11px;color:var(--dim);margin-top:2px}
+/* ---- Вода ---- */
+.water-row{display:flex;gap:16px;align-items:center}
+.glass{width:48px;height:66px;border:2px solid var(--line);border-radius:6px 6px 16px 16px;position:relative;overflow:hidden;flex-shrink:0}
+.glass i{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,var(--blue),#5aa0d8);transition:.4s}
+.wnum{font-family:var(--serif);font-size:28px;font-weight:700;line-height:1}
+.wnum span{font-family:var(--sans);font-size:12px;color:var(--dim);font-weight:500}
+/* ---- Задачи ---- */
+.tadd{display:flex;gap:8px}
+.tlist{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.trow{display:flex;align-items:center;gap:9px;font-size:13.5px;min-width:0}
+.trow .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strike{text-decoration:line-through;color:var(--dim)}
+.x{margin-left:auto;color:var(--dim);cursor:pointer;padding:0 3px;flex-shrink:0}
+.x:hover{color:var(--acc)}
+input,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:11px;color:var(--tx);
+  font:inherit;padding:9px 13px;outline:none;flex:1;min-width:0;transition:.18s}
+input:focus,textarea:focus{border-color:var(--acc2)}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+button.btn{background:var(--panel2);border:1px solid var(--line);color:var(--tx);border-radius:11px;
+  padding:9px 15px;font:inherit;font-size:13.5px;cursor:pointer;transition:.18s;white-space:nowrap}
+button.btn:hover{border-color:var(--acc)}
+button.btn.acc{background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;color:#fff;font-weight:600}
+.mini{background:none;border:1px solid var(--line);border-radius:8px;color:var(--dim);padding:4px 9px;cursor:pointer;font-size:12px;flex-shrink:0}
+.mini:hover{color:var(--tx);border-color:var(--acc)}
+/* ---- Дерево ---- */
+.xpline{font-size:12.5px;color:var(--dim);margin-top:6px}
+.gbar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:8px}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--acc));border-radius:99px;transition:.5s}
+/* ---- Ритм ---- */
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);gap:4px;overflow-x:auto;padding-bottom:2px}
+.heat b{width:11px;height:11px;border-radius:3px;background:var(--panel2)}
+.heat b.h1{background:var(--h1)}.heat b.h2{background:var(--h2)}.heat b.h3{background:var(--h3)}
+.stats{display:flex;gap:18px;margin-top:12px}
+.stat .n{font-family:var(--serif);font-size:22px;font-weight:700}
+.stat .l{font-size:11px;color:var(--dim)}
+/* ---- Комнатки ---- */
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.room{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);
+  border-radius:13px;padding:10px 12px;cursor:pointer;transition:.18s;min-width:0}
+.room:hover{border-color:var(--acc2);transform:translateY(-2px)}
+.room .re{font-size:19px;flex-shrink:0}
+.room .rt{font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .rs{font-size:10.5px;color:var(--dim)}
+/* ---- Заголовки разделов и формы ---- */
+.vh{font-family:var(--serif);font-size:27px;margin:2px 0 14px}
+.add-row{display:flex;gap:10px;margin-bottom:16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+/* ---- Привычки (полный экран) ---- */
+.hcard{padding:14px 16px}
+.hcard-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hname{font-weight:700;font-size:16px}
+.hbtns{margin-left:auto;display:flex;gap:6px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.day{width:27px;height:27px;border-radius:50%;border:2px solid var(--line);background:var(--panel2);cursor:pointer;transition:.15s;flex-shrink:0}
+.day:hover{border-color:var(--acc)}
+.day.on{background:var(--acc);border-color:var(--acc)}
+.day.today{box-shadow:0 0 0 2.5px var(--acc2)}
+/* ---- Календарь ---- */
+.cal{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+.cnav{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cmonth{font-family:var(--serif);font-size:21px;font-weight:700}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{font-size:10.5px;color:var(--dim);text-align:center;text-transform:uppercase;letter-spacing:.06em;padding:4px 0}
+.cday{min-height:72px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 7px;
+  font-size:12.5px;cursor:pointer;transition:.15s;position:relative}
+.cday:hover{border-color:var(--acc2)}
+.cday.out{opacity:.3}
+.cday.today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.cday.sel{background:var(--panel2);border-color:var(--acc2)}
+.dots{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;display:block}
+.evrow{display:flex;align-items:center;gap:9px;background:var(--panel2);border-radius:10px;padding:8px 11px;margin-bottom:7px;font-size:13.5px}
+.evrow i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.swatches{display:flex;gap:7px;margin:10px 0}
+.sw{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;flex-shrink:0}
+.sw.sel{border-color:var(--tx)}
+.selhead{font-weight:700;margin-bottom:10px;font-size:14.5px}
+/* ---- Цели ---- */
+.goal{padding:14px 16px}
+.ghead{display:flex;align-items:center;gap:10px}
+.gtitle{font-weight:700;font-size:16.5px}
+.steps{margin-top:8px}
+.step{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:13.5px}
+.sadd{display:flex;gap:8px;margin-top:9px}
+/* ---- Полка ---- */
+.bk{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--panel2);border-radius:12px}
+.btitle{font-weight:600;font-size:14.5px}
+.bauth{font-size:12px;color:var(--dim)}
+.bstatus{margin-left:auto;font-size:11.5px;border-radius:999px;padding:5px 12px;border:1px solid var(--line);color:var(--dim);cursor:pointer;white-space:nowrap;transition:.18s}
+.bstatus:hover{border-color:var(--acc);color:var(--tx)}
+.st0{background:rgba(181,140,232,.12)}
+.st1{background:rgba(242,201,138,.14);border-color:var(--gold)!important;color:var(--gold)!important}
+.st2{background:rgba(159,216,180,.14);border-color:var(--green)!important;color:var(--green)!important}
+/* ---- Мысли ---- */
+.tht{padding:12px 14px;background:var(--panel2);border-radius:12px}
+.tht .tdt{font-size:11px;color:var(--dim);margin-bottom:4px}
+textarea{width:100%;min-height:92px;resize:vertical;margin-bottom:10px}
+/* ---- Желания ---- */
+.wr{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--panel2);border-radius:12px}
+.wr .txt{font-size:14px}
+.wr.done .txt{text-decoration:line-through;color:var(--dim)}
+.empty{color:var(--dim);font-size:13.5px;padding:8px 2px}
+/* ---- Тост ---- */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);opacity:0;
+  background:var(--acc);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;transition:.35s;pointer-events:none;z-index:50}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+/* ---- Мобильная версия ---- */
+@media(max-width:920px){
+  .app{flex-direction:column}
+  .side{width:100%;height:auto;position:static;flex-direction:row;align-items:center;gap:4px;
+    padding:10px;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line)}
+  .brand{padding:0 6px 0 2px}.brand .bsub{display:none}
+  .slabel,.side-note{display:none}
+  nav{flex-direction:row;gap:2px}
+  .nav-btn{padding:8px 10px;white-space:nowrap;font-size:13px}
+  .theme-btn{margin:0 0 0 auto;width:auto}
+  .mainwrap{padding:14px 12px 60px}
+  .g1,.g2,.cal{grid-template-columns:1fr}
+  .hero h1{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">П</div>
+      <div><div class="bname">Мой планер</div><div class="bsub">личное пространство</div></div>
+    </div>
+    <div class="slabel">Моё пространство</div>
+    <nav>
+      <button class="nav-btn" data-v="overview" onclick="go('overview')">🏠 Обзор</button>
+      <button class="nav-btn" data-v="calendar" onclick="go('calendar')">📅 Календарь</button>
+      <button class="nav-btn" data-v="goals" onclick="go('goals')">🎯 Цели</button>
+      <button class="nav-btn" data-v="habits" onclick="go('habits')">🌷 Привычки</button>
+      <button class="nav-btn" data-v="shelf" onclick="go('shelf')">📚 Полка</button>
+      <button class="nav-btn" data-v="thoughts" onclick="go('thoughts')">💭 Мысли</button>
+      <button class="nav-btn" data-v="wishes" onclick="go('wishes')">✨ Желания</button>
+    </nav>
+    <button class="nav-btn theme-btn" id="themeBtn" onclick="cycleTheme()">🌙 Лунная тема</button>
+    <div class="side-note">2027 · год спокойствия</div>
+  </aside>
+  <div class="mainwrap">
+    <div class="topbar">
+      <div class="ptitle" id="pageTitle">Обзор</div>
+      <div class="tactions">
+        <span class="chip" id="topDate"></span>
+        <button class="chip btn-chip" onclick="quickTask()">+ Задача</button>
+        <button class="chip btn-chip" onclick="cycleTheme()" id="themeChip">🌙</button>
+      </div>
+    </div>
+    <div id="main"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var S=load();
+function load(){
+  try{var raw=localStorage.getItem('planer_v2');if(raw)return JSON.parse(raw);}catch(e){}
+  return {theme:'moon',word:'Спокойствие',
+    habits:[{name:'Стакан воды',log:{}},{name:'10 минут чтения',log:{}},{name:'Прогулка',log:{}},{name:'Записать траты',log:{}}],
+    water:{d:'',n:0},tasks:[],events:{},goals:[],books:[],thoughts:[],wishes:[]};
+}
+function save(){localStorage.setItem('planer_v2',JSON.stringify(S));}
+function pad(n){return n<10?'0'+n:''+n;}
+function dstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function today(){return dstr(new Date());}
+var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var MONN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+var WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+function fmtDate(d){return WD[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();}
+function fmtShort(ds){var p=ds.split('-');return (+p[2])+' '+MON[(+p[1])-1];}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmt(n){return n.toLocaleString('ru-RU');}
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show')},1800);}
+function calcXP(){var xp=0;S.habits.forEach(function(h){for(var k in h.log)if(h.log[k])xp+=5;});S.tasks.forEach(function(t){if(t.done)xp+=10;});S.goals.forEach(function(g){g.steps.forEach(function(s){if(s.done)xp+=2;});});return xp;}
+function lvl(){return Math.floor(calcXP()/100)+1;}
+function toastXP(n){if(n>0)toast('+'+n+' XP');}
+function greeting(){var h=new Date().getHours();if(h<6)return 'Доброй ночи';if(h<12)return 'Доброе утро';if(h<18)return 'Добрый день';return 'Добрый вечер';}
+function waterInit(){if(S.water.d!==today())S.water={d:today(),n:0};}
+function monthCount(h){var m=today().slice(0,7),n=0;for(var k in h.log)if(k.indexOf(m)===0&&h.log[k])n++;return n;}
+var HUES=[335,285,160,45,205,270,15,190,300,60,100,230];
+function flower(i,bloom,size){size=size||26;var op=bloom?0.95:0.22;var s='<svg viewBox="0 0 40 40" width="'+size+'" height="'+size+'" style="flex-shrink:0">';
+  for(var a=0;a<6;a++){s+='<ellipse cx="20" cy="11.5" rx="5" ry="9" fill="hsl('+HUES[i%HUES.length]+',72%,76%)" opacity="'+op+'" transform="rotate('+(a*60)+' 20 20)"/>';}
+  s+='<circle cx="20" cy="20" r="5.2" fill="#f4d27a" opacity="'+(bloom?1:0.4)+'"/></svg>';return s;}
+function treeSVG(blooms){
+  var spots=[[72,52],[62,60],[84,44],[97,36],[112,42],[126,52],[114,60],[104,30],[90,32],[134,46],[66,68],[138,56]];
+  var b='';
+  for(var i=0;i<12;i++){var on=i<blooms;
+    b+='<g opacity="'+(on?1:0.16)+'"><circle cx="'+spots[i][0]+'" cy="'+spots[i][1]+'" r="4.4" fill="#f2a9c4"/><circle cx="'+(spots[i][0]+1.6)+'" cy="'+(spots[i][1]-1.2)+'" r="2.2" fill="#fbd9e6"/></g>';}
+  return '<svg viewBox="0 0 200 140" style="width:100%;max-height:170px;display:block">'
+   +'<ellipse cx="100" cy="133" rx="54" ry="6" fill="rgba(0,0,0,.3)"/>'
+   +'<path d="M100 132 C 97 108 103 88 99 60" stroke="#7a4a3a" stroke-width="7" fill="none" stroke-linecap="round"/>'
+   +'<path d="M99 86 C 88 78 78 70 70 58" stroke="#7a4a3a" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+   +'<path d="M99 80 C 110 72 120 64 128 52" stroke="#7a4a3a" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+   +'<path d="M100 68 C 95 58 90 50 86 40" stroke="#7a4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+   +'<path d="M100 66 C 106 56 112 48 118 42" stroke="#7a4a3a" stroke-width="4" fill="none" stroke-linecap="round"/>'
+   +b+'</svg>';
+}
+/* ---------- Навигация ---------- */
+var view='overview';
+var TITLES={overview:'Обзор',habits:'Привычки',calendar:'Календарь',goals:'Цели',shelf:'Полка',thoughts:'Мысли',wishes:'Желания'};
+function go(v){view=v;render();window.scrollTo(0,0);}
+function cycleTheme(){S.theme=(S.theme==='light')?'moon':'light';save();applyTheme();}
+function applyTheme(){document.body.classList.toggle('light',S.theme==='light');
+  $('themeBtn').textContent=S.theme==='light'?'☀️ Светлая тема':'🌙 Лунная тема';
+  $('themeChip').textContent=S.theme==='light'?'☀️':'🌙';}
+function quickTask(){go('overview');setTimeout(function(){var i=$('newTask');if(i)i.focus();},60);}
+function render(){
+  document.querySelectorAll('.nav-btn[data-v]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-v')===view);});
+  $('pageTitle').textContent=TITLES[view];
+  $('topDate').textContent=fmtDate(new Date());
+  waterInit();
+  var R={overview:renderOverview,habits:renderHabits,calendar:renderCalendar,goals:renderGoals,shelf:renderShelf,thoughts:renderThoughts,wishes:renderWishes};
+  $('main').innerHTML='';R[view]($('main'));
+}
+/* ---------- Обзор ---------- */
+function actOfDay(ds){var n=0;S.habits.forEach(function(h){if(h.log[ds])n++;});S.tasks.forEach(function(t){if(t.done&&t.d===ds)n++;});return n;}
+function renderOverview(box){
+  var now=new Date();
+  var done=S.habits.filter(function(h){return h.log[today()];}).length;
+  var tot=S.habits.length;
+  var pct=tot?Math.round(done/tot*100):0;
+  var xp=calcXP(),L=Math.floor(xp/100)+1,inL=xp%100;
+  var ny=new Date(now.getFullYear()+1,0,1);
+  var days=Math.ceil((ny-now)/86400000);
+  var tdays=S.tasks.filter(function(t){return t.d===today();});
+  var tdone=tdays.filter(function(t){return t.done;}).length;
+  var blooms=Math.min(12,Math.floor(xp/150));
+  var active=0,mTot=0,m=today().slice(0,7);
+  for(var i=0;i<84;i++){var d=new Date(now);d.setDate(now.getDate()-i);if(actOfDay(dstr(d))>0)active++;}
+  S.habits.forEach(function(h){for(var k in h.log)if(k.indexOf(m)===0&&h.log[k])mTot++;});
+  var h='<div class="hero">'
+    +'<div class="hero-date">🌱 '+fmtDate(now)+'</div>'
+    +'<h1>'+greeting()+'.</h1>'
+    +'<div class="hero-sub">'+done+' из '+tot+' привычек в цвету · Слово года: '+esc(S.word)+'</div>'
+    +'<div class="hbar"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="hero-foot"><div class="flowers">'+S.habits.slice(0,10).map(function(h,i){return flower(i,!!h.log[today()],26);}).join('')
+    +'<span style="color:rgba(255,255,255,.75);font-size:11.5px;margin-left:6px">до 2028 года — '+days+' '+(days%10===1&&days!==11?'день':(days%10<5&&(days<12||days>14)?'дня':'дней'))+'</span></div>'
+    +'<div class="lvl">Ур. '+L+' · '+fmt(xp)+' XP</div></div></div>';
+  /* верхний ряд */
+  h+='<div class="grid g1">';
+  h+='<div class="card"><div class="card-head"><span>🌷 Привычки</span><span class="dim">'+done+' из '+tot+' в цвету · сегодня</span></div>';
+  h+='<div class="htiles">'+S.habits.map(function(hh,i){
+    var d=!!hh.log[today()];
+    return '<div class="tile '+(d?'done':'')+'" onclick="toggleHabit('+i+',\''+today()+'\')" title="Отметить на сегодня">'
+      +'<div class="tile-top"><span class="check '+(d?'on':'')+'">✓</span>'+flower(i,d)+'</div>'
+      +'<div class="tile-name">'+esc(hh.name)+'</div><div class="tile-cnt">'+monthCount(hh)+' за месяц</div></div>';
+  }).join('')+'</div></div>';
+  /* правая колонка: вода + задачи */
+  h+='<div style="display:flex;flex-direction:column;gap:14px">';
+  h+='<div class="card"><div class="card-head"><span>💧 Вода</span><span class="dim">цель 8</span></div>'
+    +'<div class="water-row"><div class="glass"><i style="height:'+(S.water.n/8*100)+'%"></i></div>'
+    +'<div><div class="wnum">'+S.water.n+'<span> / 8 стаканов</span></div>'
+    +'<div style="display:flex;gap:8px;margin-top:9px"><button class="btn acc" onclick="pour(1)">+ Стакан</button><button class="btn" onclick="pour(-1)">−</button></div>'
+    +'</div></div></div>';
+  h+='<div class="card"><div class="card-head"><span>✅ Задачи на сегодня</span><span class="dim">'+tdone+' из '+tdays.length+'</span></div>'
+    +'<div class="tadd"><input id="newTask" placeholder="Новая задача…" onkeydown="if(event.key===\'Enter\')addTask()"><button class="btn" onclick="addTask()">Добавить</button></div>'
+    +'<div class="tlist">'+(tdays.map(function(t,i){
+       var gi=S.tasks.indexOf(t);
+       return '<div class="trow"><span class="check '+(t.done?'on':'')+'" onclick="toggleTask('+gi+')">✓</span>'
+        +'<span class="txt '+(t.done?'strike':'')+'">'+esc(t.text)+'</span><span class="x" onclick="delTask('+gi+')">×</span></div>';
+     }).join('')||'<div class="empty">Задач на сегодня нет — самое время добавить одну</div>')+'</div></div>';
+  h+='</div></div>';
+  /* нижний ряд */
+  h+='<div class="grid g2">';
+  h+='<div class="card"><div class="card-head"><span>🌸 Ваше дерево роста</span><span class="badge">Ур. '+L+'</span></div>'
+    +treeSVG(blooms)
+    +'<div class="xpline">'+fmt(xp)+' XP · до уровня '+(L+1)+': '+(100-inL)+' XP</div>'
+    +'<div class="gbar"><i style="width:'+inL+'%"></i></div></div>';
+  var heat='';
+  for(var w=0;w<12;w++){for(var dow=0;dow<7;dow++){
+    var idx=w*7+dow;var dd=new Date(now);dd.setDate(now.getDate()-(83-idx));
+    var a=actOfDay(dstr(dd));heat+='<b class="'+(a>=3?'h3':(a===2?'h2':(a===1?'h1':'')))+'"></b>';
+  }}
+  h+='<div class="card"><div class="card-head"><span>📈 Ваш ритм</span><span class="dim">12 недель</span></div>'
+    +'<div class="heat">'+heat+'</div>'
+    +'<div class="stats"><div class="stat"><div class="n">'+active+'</div><div class="l">активных дней</div></div>'
+    +'<div class="stat"><div class="n">'+mTot+'</div><div class="l">кружков за месяц</div></div></div></div>';
+  var rooms=[['habits','🌷','Привычки',S.habits.length+' в саду'],['shelf','📚','Полка',S.books.length+' книг'],
+    ['thoughts','💭','Мысли',S.thoughts.length+' записей'],['wishes','✨','Желания',S.wishes.filter(function(w){return !w.done;}).length+' в плане']];
+  h+='<div class="card"><div class="card-head"><span>🏡 Комнатки вашей жизни</span></div><div class="rooms">'
+    +rooms.map(function(r){return '<div class="room" onclick="go(\''+r[0]+'\')"><span class="re">'+r[1]+'</span><span style="min-width:0"><span class="rt">'+r[2]+'</span><br><span class="rs">'+r[3]+'</span></span></div>';}).join('')
+    +'</div></div>';
+  h+='</div>';
+  box.innerHTML=h;
+}
+/* ---------- Привычки ---------- */
+function renderHabits(box){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  var dim=new Date(y,m+1,0).getDate();
+  var h='<h2 class="vh">🌷 Привычки</h2>';
+  h+='<div class="add-row"><input id="newHabit" placeholder="Новая привычка… например «Растяжка перед сном»" onkeydown="if(event.key===\'Enter\')addHabit()"><button class="btn acc" onclick="addHabit()">Добавить привычку</button></div>';
+  if(!S.habits.length)h+='<div class="empty">Пока пусто. Добавьте первую привычку — начните с простой.</div>';
+  h+='<div class="stack">'+S.habits.map(function(hb,i){
+    var circles='';
+    for(var d=1;d<=dim;d++){var ds=y+'-'+pad(m+1)+'-'+pad(d);
+      circles+='<span class="day '+(hb.log[ds]?'on':'')+(ds===today()?' today':'')+'" onclick="toggleHabit('+i+',\''+ds+'\')" title="'+d+' '+MON[m]+'"></span>';}
+    return '<div class="card hcard"><div class="hcard-top"><span class="hname">'+esc(hb.name)+'</span>'
+      +'<span class="badge">'+monthCount(hb)+' за месяц</span>'
+      +'<span class="hbtns"><button class="mini" onclick="renameHabit('+i+')">Переименовать</button>'
+      +'<button class="mini" onclick="delHabit('+i+')">Удалить</button></span></div>'
+      +'<div class="days">'+circles+'</div></div>';
+  }).join('')+'</div>';
+  box.innerHTML=h;
+}
+function addHabit(){var i=$('newHabit');if(!i)return;var v=i.value.trim();if(!v)return;S.habits.push({name:v,log:{}});save();toast('Привычка добавлена');render();}
+function renameHabit(i){var v=prompt('Новое название:',S.habits[i].name);if(v&&v.trim()){S.habits[i].name=v.trim();save();render();}}
+function delHabit(i){if(confirm('Удалить привычку «'+S.habits[i].name+'» и всю её историю?')){S.habits.splice(i,1);save();render();}}
+function toggleHabit(i,ds){var h=S.habits[i];if(!h)return;if(h.log[ds]){delete h.log[ds];}else{h.log[ds]=1;toastXP(5);}save();render();}
+function pour(d){waterInit();S.water.n=Math.min(8,Math.max(0,S.water.n+d));if(d>0)toast('💧 Стакан выпит');save();render();}
+function addTask(){var i=$('newTask');if(!i)return;var v=i.value.trim();if(!v)return;S.tasks.push({text:v,done:false,d:today()});i.value='';save();render();}
+function toggleTask(i){var t=S.tasks[i];t.done=!t.done;if(t.done)toastXP(10);save();render();}
+function delTask(i){S.tasks.splice(i,1);save();render();}
+/* ---------- Календарь ---------- */
+var calY=new Date().getFullYear(),calM=new Date().getMonth(),selDate=today(),evColor='#e58aa0';
+var COLORS=['#e58aa0','#b58ce8','#8fd0c0','#f0c987','#8fc4ee'];
+function renderCalendar(box){
+  var first=new Date(calY,calM,1);
+  var offset=(first.getDay()+6)%7;
+  var dim=new Date(calY,calM+1,0).getDate();
+  var h='<div class="cal"><div>';
+  h+='<div class="cnav"><button class="btn" onclick="calShift(-1)">‹</button><span class="cmonth">'+MONN[calM]+' '+calY+'</span><button class="btn" onclick="calShift(1)">›</button><button class="btn" onclick="calNow()">Сегодня</button></div>';
+  h+='<div class="card"><div class="cgrid">';
+  ['пн','вт','ср','чт','пт','сб','вс'].forEach(function(d){h+='<div class="dow">'+d+'</div>';});
+  for(var i=0;i<offset;i++)h+='<div class="cday out"></div>';
+  for(var d=1;d<=dim;d++){
+    var ds=calY+'-'+pad(calM+1)+'-'+pad(d);
+    var evs=(S.events[ds]||[]);
+    var dots=evs.slice(0,4).map(function(e){return '<i style="background:'+e.c+'"></i>';}).join('');
+    h+='<div class="cday'+(ds===today()?' today':'')+(ds===selDate?' sel':'')+'" onclick="pickDay(\''+ds+'\')"><b>'+d+'</b><div class="dots">'+dots+'</div></div>';
+  }
+  h+='</div></div></div><div>';
+  h+='<div class="card"><div class="selhead">📍 '+fmtShort(selDate)+(selDate===today()?' · сегодня':'')+'</div>';
+  h+='<div class="add-row" style="margin-bottom:8px"><input id="evText" placeholder="Событие или дело…" onkeydown="if(event.key===\'Enter\')addEvent()"><button class="btn acc" onclick="addEvent()">Добавить</button></div>';
+  h+='<div class="swatches">'+COLORS.map(function(c){return '<span class="sw '+(c===evColor?'sel':'')+'" style="background:'+c+'" onclick="setEvColor(\''+c+'\')"></span>';}).join('')+'</div>';
+  var list=S.events[selDate]||[];
+  h+='<div>'+(list.map(function(e,i){
+    return '<div class="evrow"><i style="background:'+e.c+'"></i><span class="txt" style="flex:1;min-width:0">'+esc(e.t)+'</span><span class="x" onclick="delEvent('+i+')">×</span></div>';
+  }).join('')||'<div class="empty">Событий нет</div>')+'</div></div>';
+  h+='</div></div>';
+  box.innerHTML=h;
+}
+function calShift(n){calM+=n;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}render();}
+function calNow(){var n=new Date();calY=n.getFullYear();calM=n.getMonth();selDate=today();render();}
+function pickDay(ds){selDate=ds;render();}
+function setEvColor(c){evColor=c;render();}
+function addEvent(){var i=$('evText');if(!i)return;var v=i.value.trim();if(!v)return;if(!S.events[selDate])S.events[selDate]=[];S.events[selDate].push({t:v,c:evColor});i.value='';save();render();}
+function delEvent(i){S.events[selDate].splice(i,1);save();render();}
+/* ---------- Цели ---------- */
+function renderGoals(box){
+  var h='<h2 class="vh">🎯 Цели</h2>';
+  h+='<div class="add-row"><input id="newGoal" placeholder="Новая цель… например «Прочитать 12 книг за год»" onkeydown="if(event.key===\'Enter\')addGoal()"><button class="btn acc" onclick="addGoal()">Добавить цель</button></div>';
+  if(!S.goals.length)h+='<div class="empty">Целей пока нет. Большая цель + маленькие шаги = результат.</div>';
+  h+='<div class="stack">'+S.goals.map(function(g,i){
+    var done=g.steps.filter(function(s){return s.done;}).length;
+    var pct=g.steps.length?Math.round(done/g.steps.length*100):0;
+    var steps=g.steps.map(function(s,j){
+      return '<div class="step"><span class="check '+(s.done?'on':'')+'" onclick="toggleStep('+i+','+j+')">✓</span>'
+        +'<span style="flex:1;min-width:0" class="'+(s.done?'strike':'')+'">'+esc(s.t)+'</span>'
+        +'<span class="x" onclick="delStep('+i+','+j+')">×</span></div>';
+    }).join('');
+    return '<div class="card goal"><div class="ghead"><span class="gtitle">'+esc(g.title)+'</span>'
+      +'<span class="hbtns"><button class="mini" onclick="delGoal('+i+')">Удалить</button></span></div>'
+      +'<div class="gbar"><i style="width:'+pct+'%"></i></div>'
+      +'<div class="dim">'+done+' из '+g.steps.length+' шагов · '+pct+'%</div>'
+      +'<div class="steps">'+(steps||'<div class="empty">Шагов пока нет</div>')+'</div>'
+      +'<div class="sadd"><input id="stepIn'+i+'" placeholder="Новый шаг…" onkeydown="if(event.key===\'Enter\')addStep('+i+')"><button class="btn" onclick="addStep('+i+')">+</button></div>'
+      +'</div>';
+  }).join('')+'</div>';
+  box.innerHTML=h;
+}
+function addGoal(){var i=$('newGoal');if(!i)return;var v=i.value.trim();if(!v)return;S.goals.push({title:v,steps:[]});i.value='';save();toast('Цель добавлена');render();}
+function delGoal(i){if(confirm('Удалить цель «'+S.goals[i].title+'»?')){S.goals.splice(i,1);save();render();}}
+function addStep(i){var el=$('stepIn'+i);if(!el)return;var v=el.value.trim();if(!v)return;S.goals[i].steps.push({t:v,done:false});el.value='';save();render();}
+function toggleStep(i,j){var s=S.goals[i].steps[j];s.done=!s.done;if(s.done)toastXP(2);save();render();}
+function delStep(i,j){S.goals[i].steps.splice(j,1);save();render();}
+/* ---------- Полка ---------- */
+var BSTAT=['📖 Хочу прочитать','📗 Читаю','✅ Прочитано'];
+function renderShelf(box){
+  var h='<h2 class="vh">📚 Полка</h2>';
+  h+='<div class="add-row"><input id="newBook" placeholder="Название книги…" onkeydown="if(event.key===\'Enter\')addBook()"><button class="btn acc" onclick="addBook()">Добавить книгу</button></div>';
+  if(!S.books.length)h+='<div class="empty">Полка пуста. Добавьте книгу, которую хотите прочитать.</div>';
+  h+='<div class="stack">'+S.books.map(function(b,i){
+    return '<div class="bk"><span style="font-size:20px">📕</span><span style="min-width:0"><div class="btitle">'+esc(b.t)+'</div><div class="bauth">'+esc(b.a||'')+'</div></span>'
+      +'<span class="bstatus st'+b.st+'" onclick="cycleBook('+i+')">'+BSTAT[b.st]+'</span>'
+      +'<span class="x" onclick="delBook('+i+')">×</span></div>';
+  }).join('')+'</div>';
+  box.innerHTML=h;
+}
+function addBook(){var i=$('newBook');if(!i)return;var v=i.value.trim();if(!v)return;S.books.push({t:v,a:'',st:0});i.value='';save();render();}
+function cycleBook(i){S.books[i].st=(S.books[i].st+1)%3;if(S.books[i].st===2)toastXP(10);save();render();}
+function delBook(i){S.books.splice(i,1);save();render();}
+/* ---------- Мысли ---------- */
+function renderThoughts(box){
+  var h='<h2 class="vh">💭 Поток мыслей</h2>';
+  h+='<div class="card"><textarea id="thText" placeholder="Что на уме? Запишите мысль, идею или итог дня…"></textarea>'
+    +'<button class="btn acc" onclick="addThought()">Записать</button></div><div class="stack" style="margin-top:14px">';
+  if(!S.thoughts.length)h+='<div class="empty">Записей пока нет.</div>';
+  h+=S.thoughts.map(function(t,i){
+    return '<div class="card tht"><div class="tdt">'+t.ts+'</div><div>'+esc(t.t)+'</div>'
+      +'<div style="text-align:right;margin-top:6px"><span class="x" onclick="delThought('+i+')">×</span></div></div>';
+  }).join('');
+  h+='</div>';
+  box.innerHTML=h;
+}
+function addThought(){var i=$('thText');if(!i)return;var v=i.value.trim();if(!v)return;
+  var n=new Date();S.thoughts.unshift({t:v,ts:fmtDate(n)+', '+pad(n.getHours())+':'+pad(n.getMinutes())});i.value='';save();toastXP(2);render();}
+function delThought(i){S.thoughts.splice(i,1);save();render();}
+/* ---------- Желания ---------- */
+function renderWishes(box){
+  var h='<h2 class="vh">✨ Карта желаний</h2>';
+  h+='<div class="add-row"><input id="newWish" placeholder="Чего хочется? Например «поездка к морю»" onkeydown="if(event.key===\'Enter\')addWish()"><button class="btn acc" onclick="addWish()">Добавить желание</button></div>';
+  if(!S.wishes.length)h+='<div class="empty">Пока пусто. Мечты тоже нужно записывать — так они сбываются чаще.</div>';
+  h+='<div class="stack">'+S.wishes.map(function(w,i){
+    return '<div class="wr '+(w.done?'done':'')+'"><span class="check '+(w.done?'on':'')+'" onclick="toggleWish('+i+')">✓</span>'
+      +'<span class="txt" style="flex:1;min-width:0">'+esc(w.t)+'</span>'
+      +(w.done?'<span class="badge">сбылось 🎉</span>':'')
+      +'<span class="x" onclick="delWish('+i+')">×</span></div>';
+  }).join('')+'</div>';
+  box.innerHTML=h;
+}
+function addWish(){var i=$('newWish');if(!i)return;var v=i.value.trim();if(!v)return;S.wishes.push({t:v,done:false});i.value='';save();render();}
+function toggleWish(i){S.wishes[i].done=!S.wishes[i].done;if(S.wishes[i].done)toast('Мечта сбылась 🎉');save();render();}
+function delWish(i){S.wishes.splice(i,1);save();render();}
+/* ---------- Старт ---------- */
+applyTheme();render();
+</script>
+</body>
+</html>
